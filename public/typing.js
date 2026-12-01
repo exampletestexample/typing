@@ -1,9 +1,9 @@
 // クライアントとサーバーで共有するローマ字判定ロジック
 (function (r, f) { typeof module === 'object' ? module.exports = f() : r.Typing = f(); })(this, function () {
   const B = {}, Y = {}, V = { 'ゃ': 'a', 'ゅ': 'u', 'ょ': 'o' };
-  ('あa いi うu えe おo かka きki くku けke こko さsa しsi,shi すsu せse そso たta ちti,chi つtu,tsu てte とto なna にni ぬnu ねne のno はha ひhi ふhu,fu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をwo がga ぎgi ぐgu げge ごgo ざza じzi,ji ずzu ぜze ぞzo だda ぢdi づdu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ー-')
+  ('あa いi うu,wu,whu えe おo かka,ca きki くku,cu,qu けke,ce こko,co さsa しsi,shi,ci すsu せse,ce そso たta ちti,chi つtu,tsu てte とto なna にni ぬnu ねne のno はha ひhi ふhu,fu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をwo がga ぎgi ぐgu げge ごgo ざza じzi,ji ずzu ぜze ぞzo だda ぢdi づdu でde どdo ばba びbi ぶbu べbe ぼbo ぱpa ぴpi ぷpu ぺpe ぽpo ー-')
     .split(' ').forEach(e => B[e[0]] = e.slice(1).split(','));
-  'きky しsy,sh ちty,ch じzy,j にny ひhy みmy りry ぎgy びby ぴpy'
+  'きky しsy,sh ちty,ch,cy じzy,j,jy ぢdy にny ひhy みmy りry ぎgy びby ぴpy'
     .split(' ').forEach(e => Y[e[0]] = e.slice(1).split(','));
 
   const WORDS = [
@@ -18,18 +18,32 @@
     ['読書', 'どくしょ'], ['冒険', 'ぼうけん'], ['宇宙飛行士', 'うちゅうひこうし'], ['特急列車', 'とっきゅうれっしゃ']
   ];
 
-  // かな → 入力候補トークン列
+  // 小書き文字は l / x 前置でも単独入力できる
+  const SM = { 'ぁ': ['la', 'xa'], 'ぃ': ['li', 'xi'], 'ぅ': ['lu', 'xu'], 'ぇ': ['le', 'xe'], 'ぉ': ['lo', 'xo'],
+    'ゃ': ['lya', 'xya'], 'ゅ': ['lyu', 'xyu'], 'ょ': ['lyo', 'xyo'] };
+  const LTU = ['ltu', 'xtu', 'ltsu', 'xtsu'];
+
+  // かな → 入力候補トークン列(各トークンは「受け付ける綴りの一覧」)
   function makeState(k) {
     const t = [], n = []; let s = false;
     for (let i = 0; i < k.length; i++) {
       const c = k[i];
       if (c === 'っ') { s = true; continue; }
-      let o;
-      if (c === 'ん') { t.push(['nn']); n.push(true); continue; }
-      if (Y[c] && V[k[i + 1]]) { const v = V[k[++i]]; o = Y[c].map(x => x + v); } else o = B[c].slice();
-      if (s) { o = o.map(x => x[0] + x); s = false; }
-      t.push(o); n.push(false);
+      let o, isN = false;
+      if (c === 'ん') { o = ['nn', 'xn']; isN = true; }
+      else {
+        o = B[c].slice();
+        const sm = k[i + 1];
+        if (SM[sm]) {                                   // ゃゅょぁぃぅぇぉ を直後に持つ場合
+          i++;
+          const y = Y[c] && V[sm] ? Y[c].map(x => x + V[sm]) : [];   // kya, cha, sha ...
+          o = y.concat(o.flatMap(b => SM[sm].map(x => b + x)));      // chilyu, kixya ...
+        }
+      }
+      if (s) { o = o.map(x => x[0] + x).concat(LTU.flatMap(p => o.map(x => p + x))); s = false; }  // kka / xtuka
+      t.push(o); n.push(isN);
     }
+    if (s) { t.push(LTU.slice()); n.push(false); }
     // 「ん」は次が子音なら n 1回でも可
     t.forEach((o, j) => { if (n[j] && t[j + 1] && t[j + 1].every(x => !'aiueoyn'.includes(x[0]))) o.unshift('n'); });
     return { tokens: t, isN: n, i: 0, buf: '', typed: '', nx: false };
