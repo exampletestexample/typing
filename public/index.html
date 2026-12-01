@@ -139,6 +139,7 @@ function fx(type) {
 
 /* ---------- 入力 ---------- */
 addEventListener('keydown', e => {
+  if (!e.isTrusted) return;   // dispatchEvent等で生成された偽のキーイベントを無視
   if (!playing || locked || !cur || e.ctrlKey || e.metaKey || e.altKey) return;
   let ch = e.key.toLowerCase();
   if (e.key === 'Process' || e.key === 'Unidentified') ch = /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.code === 'Minus' ? '-' : '';
