@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藍打 - タイピング対戦</title>
+<style>
+:root{--bg:#1b2a4a;--bg2:#24376188;--fg:#eef1f8;--dim:#8d9cc0;--pink:#ff9bb3;--sky:#8fd3ff;--miss:#ffcf6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%,#2d4577,var(--bg));color:var(--fg);
+ font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#app{width:min(760px,94vw);position:relative}
+h1{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(44px,9vw,76px);margin:0 0 4px;letter-spacing:.12em;font-weight:700}
+.sub{color:var(--dim);margin:0 0 28px}
+input,button{font:inherit;color:inherit;border-radius:10px;border:1px solid #5b70a3;background:#ffffff0d;padding:12px 16px}
+input{width:100%}
+input::placeholder{color:#8d9cc0aa}
+button{cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:#ffffff1f}button:active{transform:scale(.97)}
+button.main{background:var(--pink);color:#2a1a30;border-color:var(--pink);font-weight:700}
+button.main:hover{background:#ffb3c6}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px}.row>*{flex:1}
+#msg{min-height:1.6em;margin-top:14px;color:var(--miss)}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.pl{font-size:14px;color:var(--dim)}.pl b{display:block;font-size:34px;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.1}
+.pl.o{text-align:right}.pl.o b{color:var(--sky)}
+#time{font-size:20px;color:var(--dim);font-variant-numeric:tabular-nums}
+.barw{height:6px;background:#ffffff1a;border-radius:3px;margin:12px 0 0;overflow:hidden}
+#bar{height:100%;width:100%;background:var(--pink)}
+#stage{position:relative;margin-top:22px;padding:44px 20px 38px;text-align:center;background:var(--bg2);border:1px solid #ffffff1f;border-radius:18px}
+#disp{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(40px,9vw,72px);font-weight:700;line-height:1.2}
+#kana{color:var(--dim);margin-top:4px;font-size:18px}
+#roma{margin-top:26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(22px,5vw,36px);letter-spacing:.06em;word-break:break-all}
+#roma .ok{color:var(--pink)}#roma .rest{color:#cfd7ea}
+#combo{position:absolute;top:12px;right:16px;color:var(--miss);font-weight:700;transition:transform .1s}
+#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(60px,16vw,120px);font-weight:700;color:var(--fg);background:#1b2a4acc;border-radius:18px;z-index:5}
+.shake{animation:shake .18s}.flash{box-shadow:inset 0 0 0 3px var(--miss)}
+.pop{animation:pop .22s}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes pop{40%{transform:scale(1.06)}}
+.fx{position:absolute;left:50%;top:50%;pointer-events:none;color:var(--pink);font-weight:700;animation:up .7s forwards}
+@keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
+.pt{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--pink);pointer-events:none;animation:burst .55s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+#result h2{font-family:"Yu Mincho",serif;font-size:clamp(40px,9vw,64px);margin:0}
+#result table{margin:18px 0;border-collapse:collapse;width:100%}
+#result td{padding:8px 4px;border-bottom:1px solid #ffffff1f;font-variant-numeric:tabular-nums}
+#result td:not(:first-child){text-align:right}
+.hint{color:var(--dim);font-size:13px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="menu">
+  <h1>藍打</h1>
+  <p class="sub">ローマ字タイピング。ひとりでも、オンラインでも。</p>
+  <input id="name" maxlength="12" placeholder="なまえ" aria-label="なまえ">
+  <div class="row">
+    <button class="main" id="solo">ひとりで遊ぶ(オフライン)</button>
+    <button class="main" id="rand">ランダム対戦</button>
+  </div>
+  <div class="row">
+    <input id="code" maxlength="8" placeholder="ルームコード(友達と同じ英数字)" aria-label="ルームコード">
+    <button id="room" style="flex:0 0 auto">コードで対戦</button>
+  </div>
+  <div id="msg" role="status"></div>
+  <p class="hint">半角英数モードで入力してください。「ん」は n 1回でも nn でもOK。</p>
+</section>
+
+<section id="game" hidden>
+  <div class="hud">
+    <div class="pl">あなた<b id="score">0</b></div>
+    <div id="time">60</div>
+    <div class="pl o" id="opl">相手<b id="oscore">0</b></div>
+  </div>
+  <div class="barw"><div id="bar"></div></div>
+  <div id="stage">
+    <div id="combo"></div>
+    <div id="disp"></div><div id="kana"></div><div id="roma"></div>
+    <div id="over"></div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <h2 id="rtitle"></h2>
+  <table id="rtable"></table>
+  <button class="main" id="back">メニューにもどる</button>
+</section>
+
+</div>
+<script src="typing.js"></script>
+<script>
+const $ = s => document.querySelector(s), T = window.Typing;
+const SOLO_MS = 60000;
+let mode, sock, cur, locked, playing, endAt, total, raf, nick = '';
+let S = { score: 0, combo: 0, keys: 0, miss: 0, words: 0 };
+
+const show = id => ['menu', 'game', 'result'].forEach(x => $('#' + x).hidden = x !== id);
+const msg = t => $('#msg').textContent = t || '';
+try { $('#name').value = localStorage.getItem('nick') || ''; } catch (e) {}
+
+function render() {
+  const g = T.guide(cur.st), r = $('#roma');
+  r.textContent = '';
+  const a = document.createElement('span'), b = document.createElement('span');
+  a.className = 'ok'; a.textContent = g.ok; b.className = 'rest'; b.textContent = g.rest;
+  r.append(a, b);
+}
+function setWord(d, k) {
+  cur = { d, k, st: T.makeState(k) }; locked = false;
+  $('#disp').textContent = d; $('#kana').textContent = k; render();
+}
+function hud() {
+  $('#score').textContent = S.score;
+  $('#combo').textContent = S.combo >= 5 ? S.combo + ' コンボ' : '';
+}
+
+/* ---------- 軽いエフェクト ---------- */
+function once(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+function fx(type) {
+  const st = $('#stage');
+  if (type === 'miss') { once(st, 'shake', 200); once(st, 'flash', 200); return; }
+  if (type === 'done') {
+    once($('#disp'), 'pop', 240);
+    const f = document.createElement('div'); f.className = 'fx'; f.textContent = '+' + cur.st.tokens.length * 5; st.append(f);
+    setTimeout(() => f.remove(), 700);
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('i'), an = Math.PI * 2 * i / 10, d = 70 + Math.random() * 50;
+      p.className = 'pt'; p.style.setProperty('--dx', Math.cos(an) * d + 'px'); p.style.setProperty('--dy', Math.sin(an) * d + 'px');
+      st.append(p); setTimeout(() => p.remove(), 560);
+    }
+  }
+}
+
+/* ---------- 入力 ---------- */
+addEventListener('keydown', e => {
+  if (!playing || locked || !cur || e.ctrlKey || e.metaKey || e.altKey) return;
+  let ch = e.key.toLowerCase();
+  if (e.key === 'Process' || e.key === 'Unidentified') ch = /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.code === 'Minus' ? '-' : '';
+  if (!/^[a-z-]$/.test(ch)) return;
+  e.preventDefault();
+  const r = T.feed(cur.st, ch);
+  if (mode === 'online') sock.emit('key', ch);          // 送るのは押したキーだけ
+  if (r === 'miss') { S.miss++; S.combo = 0; fx('miss'); }
+  else {
+    S.keys++; S.combo++;
+    if (mode === 'solo') S.score += 10 + Math.min(Math.floor(S.combo / 10), 10) * 2;
+    if (r === 'done') {
+      fx('done');
+      if (mode === 'solo') { S.score += cur.st.tokens.length * 5; S.words++; nextSolo(); } else locked = true;
+    }
+  }
+  hud(); if (r !== 'done' || mode === 'solo') render();
+});
+
+/* ---------- 進行 ---------- */
+function nextSolo() {
+  let w; do { w = T.WORDS[Math.floor(Math.random() * T.WORDS.length)]; } while (cur && w[0] === cur.d);
+  setWord(w[0], w[1]);
+}
+function countdown(ms, done) {
+  const o = $('#over'); o.style.display = 'flex';
+  let n = Math.round(ms / 1000); o.textContent = n;
+  const iv = setInterval(() => { n--; if (n > 0) o.textContent = n; else { clearInterval(iv); o.style.display = 'none'; done && done(); } }, 1000);
+}
+function begin(ms) {
+  S = { score: 0, combo: 0, keys: 0, miss: 0, words: 0 }; hud();
+  $('#oscore').textContent = 0;
+  total = ms; endAt = performance.now() + ms; playing = true;
+  cancelAnimationFrame(raf); tick();
+}
+function tick() {
+  const left = Math.max(0, endAt - performance.now());
+  $('#bar').style.width = left / total * 100 + '%'; $('#time').textContent = Math.ceil(left / 1000);
+  if (left <= 0) { playing = false; if (mode === 'solo') endSolo(); return; }
+  raf = requestAnimationFrame(tick);
+}
+function enterGame(m) {
+  mode = m; cur = null; playing = false; show('game');
+  $('#opl').hidden = m === 'solo'; $('#time').textContent = m === 'solo' ? 60 : 45; $('#bar').style.width = '100%';
+  $('#disp').textContent = ''; $('#kana').textContent = ''; $('#roma').textContent = '';
+}
+function results(title, rows) {
+  show('result'); $('#rtitle').textContent = title;
+  const t = $('#rtable'); t.textContent = '';
+  rows.forEach(r => { const tr = t.insertRow(); r.forEach(c => tr.insertCell().textContent = c); });
+}
+const acc = (k, m) => k + m ? Math.round(k / (k + m) * 100) + '%' : '-';
+
+/* ---------- ソロ(完全オフライン) ---------- */
+$('#solo').onclick = () => {
+  saveNick(); enterGame('solo'); nextSolo();
+  countdown(3000, () => begin(SOLO_MS));
+};
+function endSolo() {
+  let best = 0;
+  try { best = +localStorage.getItem('best') || 0; if (S.score > best) { localStorage.setItem('best', S.score); } } catch (e) {}
+  results(S.score > best ? 'ハイスコア!' : '結果', [
+    ['スコア', S.score], ['ベスト', Math.max(best, S.score)], ['打てた単語', S.words],
+    ['打鍵数', S.keys], ['正確率', acc(S.keys, S.miss)]]);
+}
+
+/* ---------- オンライン ---------- */
+function saveNick() { nick = $('#name').value.trim() || '名無し'; try { localStorage.setItem('nick', nick); } catch (e) {} }
+class Sock {   // WebSocketの薄いラッパー
+  constructor() {
+    this.h = {}; this.open = false;
+    const ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => { this.open = true; this.h.connect && this.h.connect(); };
+    ws.onmessage = e => { try { const m = JSON.parse(e.data); this.h[m.t] && this.h[m.t](m.d || {}); } catch (_) {} };
+    ws.onerror = () => { if (!this.open) this.h.connect_error && this.h.connect_error(); };
+    ws.onclose = () => { if (this.open) this.h.disconnect && this.h.disconnect(); };
+  }
+  on(t, f) { this.h[t] = f; }
+  emit(t, d) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify({ t, d })); }
+  disconnect() { this.h = {}; this.ws.close(); }
+}
+function connect(code) {
+  saveNick(); msg('');
+  if (!/^https?:$/.test(location.protocol)) { msg('オンライン対戦はデプロイしたURLから開いてください。'); return; }
+  if (sock) sock.disconnect();
+  sock = new Sock();
+  sock.on('connect', () => sock.emit('join', { name: nick, code }));
+  sock.on('connect_error', () => msg('サーバーに接続できません。'));
+  sock.on('waiting', d => msg(d.code ? `相手を待っています… ルームコード:${d.code}` : '相手を探しています…'));
+  sock.on('match', d => { msg(''); enterGame('online'); $('#opl').firstChild.textContent = d.opp; });
+  sock.on('count', d => countdown(d.ms));
+  sock.on('go', d => begin(d.ms));
+  sock.on('word', d => setWord(d.d, d.k));
+  sock.on('me', d => { S.score = d.s; hud(); });
+  sock.on('opp', d => $('#oscore').textContent = d.s);
+  sock.on('sync', d => { if (!cur) return; cur.st = T.makeState(cur.k); for (const c of d.t) T.feed(cur.st, c); locked = false; render(); });
+  sock.on('end', d => {
+    playing = false; cancelAnimationFrame(raf); sock.disconnect();
+    const title = d.result === 'win' ? '勝ち!' : d.result === 'lose' ? '負け…' : '引き分け';
+    results(title + (d.reason === 'left' ? '(相手が退出)' : ''), [
+      ['', 'あなた', '相手'], ['スコア', d.me.s, d.opp.s], ['単語', d.me.w, d.opp.w],
+      ['打鍵', d.me.k, d.opp.k], ['正確率', acc(d.me.k, d.me.m), acc(d.opp.k, d.opp.m)]]);
+  });
+  sock.on('disconnect', () => { if (playing) { playing = false; results('接続が切れました', []); } });
+}
+$('#rand').onclick = () => connect('');
+$('#room').onclick = () => { const c = $('#code').value.trim(); if (!/^[A-Za-z0-9]{1,8}$/.test(c)) { msg('ルームコードは英数字8文字までです。'); return; } connect(c); };
+$('#back').onclick = () => { if (sock) sock.disconnect(); msg(''); show('menu'); };
+</script>
+</body>
+</html>
