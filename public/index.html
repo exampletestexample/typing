@@ -8,34 +8,56 @@
 :root{--bg:#1b2a4a;--bg2:#24376188;--fg:#eef1f8;--dim:#8d9cc0;--pink:#ff9bb3;--sky:#8fd3ff;--miss:#ffcf6b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 600px at 50% -10%,#2d4577,var(--bg));color:var(--fg);
- font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#app{width:min(760px,94vw);position:relative}
+body{background:radial-gradient(1200px 600px at 50% -10%,#2d4577,var(--bg)) fixed;color:var(--fg);
+ font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;display:flex;overflow-x:hidden;overflow-y:auto}
+#app{width:min(760px,94vw);margin:auto;padding:18px 0;position:relative}
 h1{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(44px,9vw,76px);margin:0 0 4px;letter-spacing:.12em;font-weight:700}
+h2{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;margin:0;font-size:28px}
 .sub{color:var(--dim);margin:0 0 28px}
 input,button{font:inherit;color:inherit;border-radius:10px;border:1px solid #5b70a3;background:#ffffff0d;padding:12px 16px}
 input{width:100%}
 input::placeholder{color:#8d9cc0aa}
 button{cursor:pointer;transition:background .15s,transform .1s}
 button:hover{background:#ffffff1f}button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
 button.main{background:var(--pink);color:#2a1a30;border-color:var(--pink);font-weight:700}
 button.main:hover{background:#ffb3c6}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .row{display:flex;gap:10px;margin-top:10px}.row>*{flex:1}
-#msg{min-height:1.6em;margin-top:14px;color:var(--miss)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.bar small{color:var(--dim);margin-left:8px}
+.bar button{padding:8px 14px;flex:0 0 auto}
+#msg,#lmsg{min-height:1.6em;margin-top:14px;color:var(--miss)}
+.rooms{display:grid;gap:10px;margin-bottom:18px}
+.rm{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:14px 18px}
+.rm b{font-size:18px}.rm small{color:var(--dim);margin-left:10px}.rm .st{color:var(--sky);font-size:14px}
+.chat{margin-top:18px}
+.chat ul{height:150px;overflow-y:auto;list-style:none;margin:0;padding:8px 12px;background:var(--bg2);border:1px solid #ffffff1f;border-radius:12px;font-size:14px;line-height:1.6;word-break:break-all}
+.chat li b{color:var(--sky);margin-right:2px}.chat li.sys{color:var(--dim)}
+.chat .row button{flex:0 0 auto;padding:10px 16px}
 .hud{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .pl{font-size:14px;color:var(--dim)}.pl b{display:block;font-size:34px;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1.1}
-.pl.o{text-align:right}.pl.o b{color:var(--sky)}
 #time{font-size:20px;color:var(--dim);font-variant-numeric:tabular-nums}
 .barw{height:6px;background:#ffffff1a;border-radius:3px;margin:12px 0 0;overflow:hidden}
 #bar{height:100%;width:100%;background:var(--pink)}
-#stage{position:relative;margin-top:22px;padding:44px 20px 38px;text-align:center;background:var(--bg2);border:1px solid #ffffff1f;border-radius:18px}
-#disp{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(40px,9vw,72px);font-weight:700;line-height:1.2}
-#kana{color:var(--dim);margin-top:4px;font-size:18px}
+#board{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#board span{padding:2px 10px;border-radius:999px;background:#ffffff14;font-size:13px;font-variant-numeric:tabular-nums}
+#board span.me{background:var(--pink);color:#2a1a30}
+#note{min-height:1.4em;margin-top:12px;color:var(--dim);font-size:14px;text-align:center}
+#stage{position:relative;margin-top:8px;padding:44px 20px 38px;min-height:300px;text-align:center;background:var(--bg2);border:1px solid #ffffff1f;border-radius:18px}
+#disp{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:clamp(40px,9vw,72px);font-weight:700;line-height:1.2;min-height:1.2em}
+#kana{color:var(--dim);margin-top:4px;font-size:18px;min-height:1.4em}
 #roma{margin-top:26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(22px,5vw,36px);letter-spacing:.06em;word-break:break-all}
 #roma .ok{color:var(--pink)}#roma .rest{color:#cfd7ea}
-#combo{position:absolute;top:12px;right:16px;color:var(--miss);font-weight:700;transition:transform .1s}
-#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(60px,16vw,120px);font-weight:700;color:var(--fg);background:#1b2a4acc;border-radius:18px;z-index:5}
+#combo{position:absolute;top:12px;right:16px;color:var(--miss);font-weight:700}
+#over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:clamp(60px,16vw,120px);font-weight:700;background:#1b2a4acc;border-radius:18px;z-index:5}
+#res{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#1b2a4af2;border-radius:18px;z-index:6;padding:14px;overflow:auto}
+#res h3{font-family:"Yu Mincho",serif;font-size:clamp(30px,7vw,46px);margin:0 0 6px}
+#res table{border-collapse:collapse;width:100%;max-width:520px}
+#res td,#res th{padding:5px 8px;border-bottom:1px solid #ffffff1f;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+#res th{color:var(--dim);font-weight:400}
+#res td:nth-child(-n+2),#res th:nth-child(-n+2){text-align:left}
+#res tr.me td{color:var(--pink);font-weight:700}
 .shake{animation:shake .18s}.flash{box-shadow:inset 0 0 0 3px var(--miss)}
 .pop{animation:pop .22s}
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
@@ -44,7 +66,7 @@ button.main:hover{background:#ffb3c6}
 @keyframes up{to{transform:translate(-50%,-90px);opacity:0}}
 .pt{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--pink);pointer-events:none;animation:burst .55s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-#result h2{font-family:"Yu Mincho",serif;font-size:clamp(40px,9vw,64px);margin:0}
+#result h2{font-size:clamp(40px,9vw,64px)}
 #result table{margin:18px 0;border-collapse:collapse;width:100%}
 #result td{padding:8px 4px;border-bottom:1px solid #ffffff1f;font-variant-numeric:tabular-nums}
 #result td:not(:first-child){text-align:right}
@@ -58,32 +80,44 @@ button.main:hover{background:#ffb3c6}
 
 <section id="menu">
   <h1>藍打</h1>
-  <p class="sub">ローマ字タイピング。ひとりでも、オンラインでも。</p>
+  <p class="sub">ローマ字タイピング。ひとりでも、みんなとでも。</p>
   <input id="name" maxlength="12" placeholder="なまえ" aria-label="なまえ">
   <div class="row">
     <button class="main" id="solo">ひとりで遊ぶ(オフライン)</button>
-    <button class="main" id="rand">ランダム対戦</button>
-  </div>
-  <div class="row">
-    <input id="code" maxlength="8" placeholder="ルームコード(友達と同じ英数字)" aria-label="ルームコード">
-    <button id="room" style="flex:0 0 auto">コードで対戦</button>
+    <button class="main" id="online">オンラインロビーへ</button>
   </div>
   <div id="msg" role="status"></div>
   <p class="hint">半角英数モードで入力してください。「ん」は n 1回でも nn でもOK。</p>
 </section>
 
+<section id="lobby" hidden>
+  <div class="bar"><h2>オンラインロビー</h2><button id="lback">もどる</button></div>
+  <div class="rooms" id="rooms"></div>
+  <div class="row"><button class="main" id="rand">1対1 ランダム対戦</button></div>
+  <div class="row">
+    <input id="code" maxlength="8" placeholder="ルームコード(友達と同じ英数字)" aria-label="ルームコード">
+    <button id="room" style="flex:0 0 auto">コードで1対1</button>
+  </div>
+  <div id="lmsg" role="status"></div>
+  <div class="chat" id="chatL"></div>
+</section>
+
 <section id="game" hidden>
+  <div class="bar"><div><b id="title"></b><small id="plist"></small></div><button id="leave">退室</button></div>
   <div class="hud">
     <div class="pl">あなた<b id="score">0</b></div>
     <div id="time">60</div>
-    <div class="pl o" id="opl">相手<b id="oscore">0</b></div>
   </div>
   <div class="barw"><div id="bar"></div></div>
+  <div id="board" aria-label="ランキング"></div>
+  <div id="note" role="status"></div>
   <div id="stage">
     <div id="combo"></div>
     <div id="disp"></div><div id="kana"></div><div id="roma"></div>
     <div id="over"></div>
+    <div id="res"></div>
   </div>
+  <div class="chat" id="chatR" hidden></div>
 </section>
 
 <section id="result" hidden>
@@ -97,49 +131,69 @@ button.main:hover{background:#ffb3c6}
 <script>
 const $ = s => document.querySelector(s), T = window.Typing;
 const SOLO_MS = 60000;
-let mode, sock, cur, locked, playing, endAt, total, raf, nick = '';
+let mode, sock, cur, locked, playing = false, live = false, endAt, total, raf, cdTimer = null, roomPub = false, nick = '';
 let S = { score: 0, combo: 0, keys: 0, miss: 0, words: 0 };
 
-const show = id => ['menu', 'game', 'result'].forEach(x => $('#' + x).hidden = x !== id);
+const show = id => ['menu', 'lobby', 'game', 'result'].forEach(x => $('#' + x).hidden = x !== id);
 const msg = t => $('#msg').textContent = t || '';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 try { $('#name').value = localStorage.getItem('nick') || ''; } catch (e) {}
 
+/* ---------- チャット部品 ---------- */
+function mkChat(host) {
+  const ul = el('ul'), row = el('div', 'row'), inp = el('input'), btn = el('button', '', '送信');
+  inp.maxLength = 100; inp.placeholder = 'チャット(Enterで送信)'; inp.setAttribute('aria-label', 'チャット');
+  const send = () => { const t = inp.value.trim(); if (!t || !sock) return; sock.emit('chat', { text: t }); inp.value = ''; };
+  inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } };
+  btn.onclick = send;
+  row.append(inp, btn); host.append(ul, row);
+  const add = m => {
+    const li = el('li', m.sys ? 'sys' : '');
+    if (m.sys) li.textContent = m.t; else { li.append(el('b', '', m.n + ':'), document.createTextNode(' ' + m.t)); }
+    ul.append(li); while (ul.children.length > 60) ul.firstChild.remove(); ul.scrollTop = ul.scrollHeight;
+  };
+  return { add, set: l => { ul.textContent = ''; (l || []).forEach(add); } };
+}
+const chatL = mkChat($('#chatL')), chatR = mkChat($('#chatR'));
+
+/* ---------- 表示 ---------- */
 function render() {
   const g = T.guide(cur.st), r = $('#roma');
   r.textContent = '';
-  const a = document.createElement('span'), b = document.createElement('span');
-  a.className = 'ok'; a.textContent = g.ok; b.className = 'rest'; b.textContent = g.rest;
-  r.append(a, b);
+  r.append(el('span', 'ok', g.ok), el('span', 'rest', g.rest));
 }
 function setWord(d, k) {
   cur = { d, k, st: T.makeState(k) }; locked = false;
   $('#disp').textContent = d; $('#kana').textContent = k; render();
 }
+function clearWord() { cur = null; $('#disp').textContent = ''; $('#kana').textContent = ''; $('#roma').textContent = ''; }
 function hud() {
   $('#score').textContent = S.score;
   $('#combo').textContent = S.combo >= 5 ? S.combo + ' コンボ' : '';
 }
 
 /* ---------- 軽いエフェクト ---------- */
-function once(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+function once(e, cls, ms) { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); }
 function fx(type) {
   const st = $('#stage');
   if (type === 'miss') { once(st, 'shake', 200); once(st, 'flash', 200); return; }
   if (type === 'done') {
     once($('#disp'), 'pop', 240);
-    const f = document.createElement('div'); f.className = 'fx'; f.textContent = '+' + cur.st.tokens.length * 5; st.append(f);
-    setTimeout(() => f.remove(), 700);
+    const f = el('div', 'fx', '+' + cur.st.tokens.length * 5); st.append(f); setTimeout(() => f.remove(), 700);
     for (let i = 0; i < 10; i++) {
-      const p = document.createElement('i'), an = Math.PI * 2 * i / 10, d = 70 + Math.random() * 50;
-      p.className = 'pt'; p.style.setProperty('--dx', Math.cos(an) * d + 'px'); p.style.setProperty('--dy', Math.sin(an) * d + 'px');
+      const p = el('i', 'pt'), an = Math.PI * 2 * i / 10, d = 70 + Math.random() * 50;
+      p.style.setProperty('--dx', Math.cos(an) * d + 'px'); p.style.setProperty('--dy', Math.sin(an) * d + 'px');
       st.append(p); setTimeout(() => p.remove(), 560);
     }
   }
 }
+$('#stage').onclick = () => document.activeElement && document.activeElement.blur();
 
 /* ---------- 入力 ---------- */
 addEventListener('keydown', e => {
   if (!e.isTrusted) return;   // dispatchEvent等で生成された偽のキーイベントを無視
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;   // チャット入力中はタイピングしない
   if (!playing || locked || !cur || e.ctrlKey || e.metaKey || e.altKey) return;
   let ch = e.key.toLowerCase();
   if (e.key === 'Process' || e.key === 'Unidentified') ch = /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.code === 'Minus' ? '-' : '';
@@ -164,50 +218,52 @@ function nextSolo() {
   let w; do { w = T.WORDS[Math.floor(Math.random() * T.WORDS.length)]; } while (cur && w[0] === cur.d);
   setWord(w[0], w[1]);
 }
+function clearCd() { clearInterval(cdTimer); cdTimer = null; $('#over').style.display = 'none'; }
 function countdown(ms, done) {
+  clearCd();
   const o = $('#over'); o.style.display = 'flex';
-  let n = Math.round(ms / 1000); o.textContent = n;
-  const iv = setInterval(() => { n--; if (n > 0) o.textContent = n; else { clearInterval(iv); o.style.display = 'none'; done && done(); } }, 1000);
+  let n = Math.max(1, Math.round(ms / 1000)); o.textContent = n;
+  cdTimer = setInterval(() => { n--; if (n > 0) o.textContent = n; else { clearCd(); done && done(); } }, 1000);
 }
-function begin(ms) {
+function begin(ms, watch) {
   S = { score: 0, combo: 0, keys: 0, miss: 0, words: 0 }; hud();
-  $('#oscore').textContent = 0;
-  total = ms; endAt = performance.now() + ms; playing = true;
+  total = ms; endAt = performance.now() + ms; playing = !watch; live = true;
   cancelAnimationFrame(raf); tick();
 }
 function tick() {
   const left = Math.max(0, endAt - performance.now());
-  $('#bar').style.width = left / total * 100 + '%'; $('#time').textContent = Math.ceil(left / 1000);
-  if (left <= 0) { playing = false; if (mode === 'solo') endSolo(); return; }
+  $('#bar').style.width = Math.min(100, left / total * 100) + '%'; $('#time').textContent = Math.ceil(left / 1000);
+  if (left <= 0) { playing = false; live = false; if (mode === 'solo') endSolo(); return; }
   raf = requestAnimationFrame(tick);
 }
+function resetRound() { playing = false; live = false; cancelAnimationFrame(raf); clearCd(); $('#res').style.display = 'none'; }
 function enterGame(m) {
-  mode = m; cur = null; playing = false; show('game');
-  $('#opl').hidden = m === 'solo'; $('#time').textContent = m === 'solo' ? 60 : 45; $('#bar').style.width = '100%';
-  $('#disp').textContent = ''; $('#kana').textContent = ''; $('#roma').textContent = '';
-}
-function results(title, rows) {
-  show('result'); $('#rtitle').textContent = title;
-  const t = $('#rtable'); t.textContent = '';
-  rows.forEach(r => { const tr = t.insertRow(); r.forEach(c => tr.insertCell().textContent = c); });
+  mode = m; resetRound(); clearWord(); show('game');
+  $('#chatR').hidden = m === 'solo'; $('#board').textContent = ''; $('#note').textContent = '';
+  $('#plist').textContent = ''; $('#title').textContent = m === 'solo' ? 'ひとりで練習' : '';
+  $('#leave').textContent = m === 'solo' ? 'やめる' : '退室';
+  $('#time').textContent = m === 'solo' ? 60 : 45; $('#bar').style.width = '100%'; S.score = 0; hud();
 }
 const acc = (k, m) => k + m ? Math.round(k / (k + m) * 100) + '%' : '-';
 
 /* ---------- ソロ(完全オフライン) ---------- */
-$('#solo').onclick = () => {
-  saveNick(); enterGame('solo'); nextSolo();
-  countdown(3000, () => begin(SOLO_MS));
-};
+function saveNick() { nick = $('#name').value.trim() || '名無し'; try { localStorage.setItem('nick', nick); } catch (e) {} }
+$('#solo').onclick = () => { saveNick(); enterGame('solo'); nextSolo(); countdown(3000, () => begin(SOLO_MS)); };
 function endSolo() {
   let best = 0;
-  try { best = +localStorage.getItem('best') || 0; if (S.score > best) { localStorage.setItem('best', S.score); } } catch (e) {}
-  results(S.score > best ? 'ハイスコア!' : '結果', [
-    ['スコア', S.score], ['ベスト', Math.max(best, S.score)], ['打てた単語', S.words],
-    ['打鍵数', S.keys], ['正確率', acc(S.keys, S.miss)]]);
+  try { best = +localStorage.getItem('best') || 0; if (S.score > best) localStorage.setItem('best', S.score); } catch (e) {}
+  show('result'); $('#rtitle').textContent = S.score > best ? 'ハイスコア!' : '結果';
+  const t = $('#rtable'); t.textContent = '';
+  [['スコア', S.score], ['ベスト', Math.max(best, S.score)], ['打てた単語', S.words], ['打鍵数', S.keys], ['正確率', acc(S.keys, S.miss)]]
+    .forEach(r => { const tr = t.insertRow(); r.forEach(c => tr.insertCell().textContent = c); });
 }
+$('#back').onclick = () => show('menu');
+$('#leave').onclick = () => {
+  if (mode === 'solo') { resetRound(); show('menu'); }
+  else { sock && sock.emit('leave', {}); resetRound(); }
+};
 
 /* ---------- オンライン ---------- */
-function saveNick() { nick = $('#name').value.trim() || '名無し'; try { localStorage.setItem('nick', nick); } catch (e) {} }
 class Sock {   // WebSocketの薄いラッパー
   constructor() {
     this.h = {}; this.open = false;
@@ -221,33 +277,79 @@ class Sock {   // WebSocketの薄いラッパー
   emit(t, d) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify({ t, d })); }
   disconnect() { this.h = {}; this.ws.close(); }
 }
-function connect(code) {
+
+const STATE = { idle: '待機中', count: 'まもなく開始', play: '対戦中(観戦可)', result: '結果発表中' };
+function renderRooms(list) {
+  const host = $('#rooms'); host.textContent = '';
+  list.forEach(r => {
+    const b = el('button', 'rm'), l = el('span');
+    l.append(el('b', '', r.name), el('small', '', `${r.n}/${r.max}人`));
+    b.append(l, el('span', 'st', STATE[r.state] || '')); b.disabled = r.n >= r.max;
+    b.onclick = () => sock && sock.emit('enter', { id: r.id });
+    host.append(b);
+  });
+}
+function showRes(title, list) {
+  const r = $('#res'); r.textContent = ''; r.append(el('h3', '', title));
+  const t = el('table'), h = t.insertRow();
+  ['順位', '名前', 'スコア', '単語', '正確率'].forEach(x => h.append(el('th', '', x)));
+  list.forEach(x => {
+    const tr = t.insertRow(); if (x.me) tr.className = 'me';
+    [x.r, x.n, x.s, x.w, acc(x.k, x.m)].forEach(c => tr.insertCell().textContent = c);
+  });
+  r.append(t); r.style.display = 'flex';
+}
+const WAIT = '対戦相手を待っています(2人以上で自動的に始まります)';
+
+function connectOnline() {
   saveNick(); msg('');
   if (!/^https?:$/.test(location.protocol)) { msg('オンライン対戦はデプロイしたURLから開いてください。'); return; }
   if (sock) sock.disconnect();
   sock = new Sock();
-  sock.on('connect', () => sock.emit('join', { name: nick, code }));
+  sock.on('connect', () => sock.emit('hello', { name: nick }));
   sock.on('connect_error', () => msg('サーバーに接続できません。'));
-  sock.on('waiting', d => msg(d.code ? `相手を待っています… ルームコード:${d.code}` : '相手を探しています…'));
-  sock.on('match', d => { msg(''); enterGame('online'); $('#opl').firstChild.textContent = d.opp; });
-  sock.on('count', d => countdown(d.ms));
-  sock.on('go', d => begin(d.ms));
-  sock.on('word', d => setWord(d.d, d.k));
-  sock.on('me', d => { S.score = d.s; hud(); });
-  sock.on('opp', d => $('#oscore').textContent = d.s);
-  sock.on('sync', d => { if (!cur) return; cur.st = T.makeState(cur.k); for (const c of d.t) T.feed(cur.st, c); locked = false; render(); });
-  sock.on('end', d => {
-    playing = false; cancelAnimationFrame(raf); sock.disconnect();
-    const title = d.result === 'win' ? '勝ち!' : d.result === 'lose' ? '負け…' : '引き分け';
-    results(title + (d.reason === 'left' ? '(相手が退出)' : ''), [
-      ['', 'あなた', '相手'], ['スコア', d.me.s, d.opp.s], ['単語', d.me.w, d.opp.w],
-      ['打鍵', d.me.k, d.opp.k], ['正確率', acc(d.me.k, d.me.m), acc(d.opp.k, d.opp.m)]]);
+  sock.on('disconnect', () => { resetRound(); sock = null; show('menu'); msg('接続が切れました。'); });
+
+  sock.on('lobby', d => { resetRound(); show('lobby'); $('#lmsg').textContent = ''; renderRooms(d.rooms); chatL.set(d.log); });
+  sock.on('rooms', d => renderRooms(d.rooms));
+  sock.on('waiting', d => $('#lmsg').textContent = d.code ? `相手を待っています… ルームコード:${d.code}` : '相手を探しています…');
+  sock.on('chat', m => ($('#game').hidden ? chatL : chatR).add(m));
+
+  sock.on('room', d => {
+    enterGame('online'); roomPub = d.pub;
+    $('#title').textContent = d.name; $('#plist').textContent = d.players.join('、'); chatR.set(d.log);
+    if (d.state === 'idle') $('#note').textContent = WAIT;
+    else if (d.state === 'result') $('#note').textContent = '結果発表中…まもなく次のラウンドです';
   });
-  sock.on('disconnect', () => { if (playing) { playing = false; results('接続が切れました', []); } });
+  sock.on('players', d => $('#plist').textContent = d.list.join('、'));
+  sock.on('rstate', d => {
+    if (d.state === 'idle') { resetRound(); clearWord(); $('#board').textContent = ''; $('#note').textContent = WAIT; }
+  });
+  sock.on('count', d => { resetRound(); clearWord(); $('#board').textContent = ''; $('#note').textContent = ''; countdown(d.ms); });
+  sock.on('go', d => { if (document.activeElement) document.activeElement.blur(); $('#note').textContent = ''; $('#res').style.display = 'none'; begin(d.ms); });
+  sock.on('spec', d => { clearWord(); $('#note').textContent = '観戦中:次のラウンドから参加できます'; begin(d.ms, true); });
+  sock.on('word', d => { if (playing) setWord(d.d, d.k); });
+  sock.on('me', d => { S.score = d.s; hud(); });
+  sock.on('sync', d => { if (!cur) return; cur.st = T.makeState(cur.k); for (const c of d.t) T.feed(cur.st, c); locked = false; render(); });
+  sock.on('board', d => {
+    const b = $('#board'); b.textContent = '';
+    d.list.forEach((x, i) => b.append(el('span', x.me ? 'me' : '', `${i + 1}. ${x.n} ${x.s}`)));
+  });
+  sock.on('end', d => {
+    playing = false; live = false; cancelAnimationFrame(raf); clearCd();
+    const t = d.reason === 'left' ? '勝ち(相手が退出)' : d.rank === 0 ? '結果' : d.rank === 1 ? '1位!' : d.rank + '位';
+    showRes(t, d.list);
+    $('#note').textContent = roomPub ? 'まもなく次のラウンドが始まります…' : '';
+  });
 }
-$('#rand').onclick = () => connect('');
-$('#room').onclick = () => { const c = $('#code').value.trim(); if (!/^[A-Za-z0-9]{1,8}$/.test(c)) { msg('ルームコードは英数字8文字までです。'); return; } connect(c); };
-$('#back').onclick = () => { if (sock) sock.disconnect(); msg(''); show('menu'); };
+$('#online').onclick = connectOnline;
+$('#lback').onclick = () => { if (sock) sock.disconnect(); sock = null; show('menu'); };
+$('#rand').onclick = () => sock && sock.emit('quick', { code: '' });
+$('#room').onclick = () => {
+  const c = $('#code').value.trim();
+  if (!/^[A-Za-z0-9]{1,8}$/.test(c)) { $('#lmsg').textContent = 'ルームコードは英数字8文字までです。'; return; }
+  sock && sock.emit('quick', { code: c });
+};
 </script>
 </body>
 </html>
